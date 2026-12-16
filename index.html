@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paradox Launcher</title>
+<style>
+  body { margin: 0; background: #0b0d0c; color: #e6ebe8; font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 640px; margin: 0 auto; padding: 48px 24px; }
+  h1 { color: #4cff7a; letter-spacing: .08em; font-size: 28px; margin: 0 0 4px; }
+  .dim { color: #8a948f; }
+  a.btn { display: inline-block; margin: 24px 0 8px; padding: 12px 22px; background: #4cff7a; color: #08140c;
+          font-weight: 600; text-decoration: none; }
+  ul { padding-left: 20px; } li { margin: 6px 0; }
+  code { background: #161a18; padding: 1px 5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>PARADOX</h1>
+  <div class="dim">A launcher for native Android ports. arm64, Android 9+.</div>
+  <a class="btn" id="dl" href="#">Download the launcher</a>
+  <div class="dim" id="ver">Reading the feed…</div>
+  <h2>Games</h2>
+  <ul id="games"><li class="dim">…</li></ul>
+  <h2>Notes</h2>
+  <ul>
+    <li>Ports need your own copy of the game. The launcher builds the game's files from your disc image
+        (<code>.iso</code>, <code>.rvz</code>, <code>.wbfs</code>) on your device; you can delete the image afterwards.</li>
+    <li>Updates come from this site, signed. Only the changed parts download, and saves are never touched.</li>
+    <li>The launcher sends no account, device id or analytics.</li>
+  </ul>
+</main>
+<script>
+fetch("feed.json", { cache: "no-store" }).then(r => r.json()).then(f => {
+  const cat = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(f.catalog), c => c.charCodeAt(0))));
+  const mb = b => (b / 1048576).toFixed(1) + " MB";
+  const l = cat.games.find(g => g.kind === "launcher");
+  if (l) {
+    document.getElementById("dl").href = l.pack;
+    document.getElementById("ver").textContent = "Version " + l.version + " · " + mb(l.size) + " · SHA-256 " + l.sha256.slice(0, 16) + "…";
+  }
+  const ul = document.getElementById("games");
+  ul.textContent = "";
+  for (const g of cat.games.filter(g => g.kind === "game")) {
+    const li = document.createElement("li");
+    li.textContent = g.title + (g.version ? " " + g.version : "") + " · " + mb(g.size) + (g.notes ? " — " + g.notes : "");
+    ul.appendChild(li);
+  }
+}).catch(() => { document.getElementById("ver").textContent = "Could not read the feed."; });
+</script>
+</body>
+</html>
