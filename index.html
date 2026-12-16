@@ -53,9 +53,32 @@ fetch("feed.json", { cache: "no-store" }).then(r => r.json()).then(f => {
   const ul = document.getElementById("games");
   ul.textContent = "";
   for (const g of cat.games.filter(g => g.kind === "game")) {
+    // Each game has its own link: <this page>#<game id>
     const li = document.createElement("li");
-    li.textContent = g.title + (g.version ? " " + g.version : "") + " · " + mb(g.size) + (g.notes ? " — " + g.notes : "");
+    li.id = g.id;
+    if (g.art && g.art.cover) {
+      const img = document.createElement("img");
+      img.src = g.art.cover.path; img.alt = ""; img.width = 96;
+      img.style = "display:block;margin:8px 0";
+      li.appendChild(img);
+    }
+    const b = document.createElement("b");
+    b.textContent = g.title + (g.version ? " " + g.version : "");
+    li.appendChild(b);
+    li.appendChild(document.createTextNode(" · " + mb(g.size) + (g.notes ? " — " + g.notes : "")));
+    const how = document.createElement("div");
+    how.className = "dim";
+    how.textContent = "Install the launcher, then pick this game on the shelf and press Download. Or get the pack: ";
+    const a = document.createElement("a");
+    a.href = g.pack; a.textContent = g.id + ".paradox"; a.download = g.id + ".paradox"; a.style = "color:#4cff7a";
+    how.appendChild(a);
+    how.appendChild(document.createTextNode(" (put it in your ParadoxGames folder)."));
+    li.appendChild(how);
     ul.appendChild(li);
+  }
+  if (location.hash) {
+    const el = document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (el) { el.style.outline = "1px solid #4cff7a"; el.style.padding = "8px"; el.scrollIntoView(); }
   }
 }).catch(() => { document.getElementById("ver").textContent = "Could not read the feed."; });
 </script>
