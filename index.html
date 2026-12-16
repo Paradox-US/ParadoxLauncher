@@ -21,6 +21,7 @@
   <div class="dim">A launcher for native Android ports. arm64, Android 9+.</div>
   <a class="btn" id="dl" href="#">Download the launcher</a>
   <div class="dim" id="ver">Reading the feed…</div>
+  <div id="links"></div>
   <h2>Games</h2>
   <ul id="games"><li class="dim">…</li></ul>
   <h2>Notes</h2>
@@ -39,6 +40,12 @@ fetch("feed.json", { cache: "no-store" }).then(r => r.json()).then(f => {
   if (l) {
     document.getElementById("dl").href = l.pack;
     document.getElementById("ver").textContent = "Version " + l.version + " · " + mb(l.size) + " · SHA-256 " + l.sha256.slice(0, 16) + "…";
+  }
+  const links = document.getElementById("links");
+  for (const k of (cat.links || []).filter(k => k.url.startsWith("https://"))) {
+    const a = document.createElement("a");
+    a.href = k.url; a.textContent = k.title + " ↗"; a.rel = "noopener"; a.style = "color:#4cff7a;margin-right:18px";
+    links.appendChild(a);
   }
   const ul = document.getElementById("games");
   ul.textContent = "";
