@@ -1,0 +1,38 @@
+name: Bug report
+description: Something broke in a game or the launcher. The launcher fills most of this in for you.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What were you doing, what did you expect, what went wrong? Steps to make it happen again help a lot.
+    validations:
+      required: true
+  - type: input
+    id: game
+    attributes:
+      label: Game
+      placeholder: "Ben 10: Protector of Earth 0.1 (build ...)"
+  - type: textarea
+    id: device
+    attributes:
+      label: Device
+      description: Filled in by the launcher (Settings → Advanced → Report on GitHub).
+      render: text
+  - type: textarea
+    id: crash
+    attributes:
+      label: Last crash
+      description: Filled in by the launcher when it saw one.
+      render: text
+  - type: textarea
+    id: report
+    attributes:
+      label: Debug report
+      description: |
+        Optional but very useful: turn on Settings → Advanced → Debug logging, play until it breaks,
+        press Send debug report, save the zip, and drag it into this box. It contains your phone
+        model, settings and logs, and will be public here. If you'd rather not post it publicly,
+        send it on Telegram instead.
